@@ -27,7 +27,7 @@ export function CharacterModal({ c, onClose }: { c: Character | null; onClose: (
           <div className="space-y-2 p-5">
             <h2 id="char-title" className="text-2xl font-bold">{c.name}</h2>
             <StatusBadge status={c.status} />
-            <InfoList items={rows} className="text-gray-700" />
+            <InfoList items={rows} className="text-fg" />
           </div>
         </>
       )}

@@ -68,11 +68,11 @@ export function MainPage() {
       <SearchInput value={url.name} page={page} onSearch={search} />
 
       {notFound && !loading && (
-        <div role="status" className="flex max-w-md flex-col items-start gap-3 rounded-xl bg-white p-4 shadow-sm">
+        <div role="status" className="flex max-w-md flex-col items-start gap-3 rounded-xl bg-surface p-4 shadow-sm">
           <p>Персонажів з іменем «{url.name}» не знайдено.</p>
           {/[а-яіїєґё]/i.test(url.name) && (
             // API stores names in English only, Cyrillic never matches
-            <p className="text-sm text-gray-600">Імена в базі лише англійською, спробуйте, наприклад, «Rick».</p>
+            <p className="text-sm text-muted">Імена в базі лише англійською, спробуйте, наприклад, «Rick».</p>
           )}
           <Button onClick={() => search('')}>Очистити пошук</Button>
         </div>
@@ -101,8 +101,8 @@ export function MainPage() {
       )}
 
       {!loading && !data && !notFound && (
-        <div role="alert" className="max-w-md space-y-3 rounded-xl bg-red-50 p-4">
-          {error && <p className="text-red-800">{error}</p>}
+        <div role="alert" className="max-w-md space-y-3 rounded-xl border-2 border-bad bg-surface p-4">
+          {error && <p>{error}</p>}
           <Button variant="danger" onClick={retry}>Спробувати ще раз</Button>
         </div>
       )}

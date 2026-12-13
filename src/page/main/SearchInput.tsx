@@ -19,13 +19,13 @@ export function SearchInput({ value, page, onSearch }: Props) {
 
   return (
     <label className="mb-6 flex max-w-md flex-col gap-1">
-      <span className="text-sm font-medium text-gray-700">Пошук за іменем</span>
+      <span className="text-sm font-medium text-muted">Пошук за іменем</span>
       <input
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Ім’я англійською, наприклад Rick"
-        className="rounded-lg border border-gray-300 bg-white px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+        className="rounded-lg border border-comment bg-field px-3 py-2 text-fg outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent-hover/40"
       />
     </label>
   )

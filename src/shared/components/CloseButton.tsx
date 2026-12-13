@@ -1,6 +1,6 @@
 const tones = {
   dark: 'bg-black/60 text-white hover:bg-black/80', // over a photo
-  light: 'text-gray-500 hover:bg-gray-100',
+  light: 'text-muted hover:bg-page',
 }
 
 // closes the dialog it sits in; place it inside <Modal>

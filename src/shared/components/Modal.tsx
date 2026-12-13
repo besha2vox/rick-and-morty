@@ -18,7 +18,7 @@ export function Modal({ open = true, onClose, labelledBy, className = '', childr
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
       aria-labelledby={labelledBy}
-      className={`relative m-auto w-full overflow-hidden rounded-xl p-0 shadow-xl backdrop:bg-black/60 ${className}`}
+      className={`relative m-auto w-full overflow-hidden rounded-xl bg-surface p-0 text-fg shadow-xl backdrop:bg-black/60 ${className}`}
     >
       {children}
     </dialog>

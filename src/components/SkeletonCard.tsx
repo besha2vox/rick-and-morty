@@ -1,6 +1,6 @@
 export function SkeletonCard() {
   return (
-    <div className="overflow-hidden rounded-xl bg-white shadow" data-testid="skeleton">
+    <div className="overflow-hidden rounded-xl bg-surface shadow" data-testid="skeleton">
       <div className="aspect-square skeleton" />
       <div className="space-y-3 p-4">
         <div className="h-5 w-2/3 rounded skeleton" />

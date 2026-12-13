@@ -1,13 +1,54 @@
 @import "tailwindcss";
 
+/* Alucard Classic (light) by default; Dracula Classic overrides the same variables.
+   data-theme is set by the inline script in index.html before first paint. */
+@theme {
+  --color-page: #fffbeb;
+  --color-surface: #e2deca;
+  --color-field: #fffbeb;
+  --color-fg: #1f1f1f;
+  --color-comment: #6c664b; /* spec secondary color: borders, skeleton */
+  --color-muted: #686249; /* small secondary text, ≥4.5:1 on surface (comment gives 4.3:1) */
+  --color-accent: #644ac9;
+  --color-accent-hover: #a3144d;
+  --color-on-accent: #fffbeb;
+  --color-ok: #14710a;
+  --color-bad: #cb3a2a;
+}
+
+:root {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-page: #282a36;
+  --color-surface: #44475a;
+  --color-field: #21222c;
+  --color-fg: #f8f8f2;
+  --color-comment: #6272a4;
+  --color-muted: #b4bccf; /* comment mixed toward fg: 4.8:1 on surface (comment gives 1.9:1) */
+  --color-accent: #bd93f9;
+  --color-accent-hover: #ff79c6;
+  --color-on-accent: #282a36;
+  --color-ok: #50fa7b;
+  --color-bad: #ff5555;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-fg);
+}
+
 /* Tailwind v4 preflight resets buttons to cursor: default; disabled ones keep it */
 button:not(:disabled) {
   cursor: pointer;
 }
 
-/* shimmer: a light band sweeps across the gray placeholder blocks */
+/* shimmer: a surface-colored band sweeps across the darker placeholder blocks */
 .skeleton {
-  background: linear-gradient(90deg, var(--color-gray-300) 25%, var(--color-gray-100) 50%, var(--color-gray-300) 75%);
+  --skel: color-mix(in srgb, var(--color-comment) 35%, var(--color-surface));
+  background: linear-gradient(90deg, var(--skel) 25%, var(--color-surface) 50%, var(--skel) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }

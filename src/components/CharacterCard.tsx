@@ -6,13 +6,13 @@ import { StatusBadge } from './StatusBadge'
 
 export function CharacterCard({ c, onOpen }: { c: Character; onOpen: (c: Character) => void }) {
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl bg-white shadow">
+    <article className="flex flex-col overflow-hidden rounded-xl bg-surface shadow">
       <img src={c.image} alt={c.name} loading="lazy" onError={onImgError} className="aspect-square w-full object-cover" />
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h2 className="truncate text-lg font-semibold">{c.name}</h2>
         <StatusBadge status={c.status} className="text-sm" />
         <InfoList
-          className="text-gray-600"
+          className="text-muted"
           items={[
             ['Species', c.species],
             ['Gender', c.gender],
