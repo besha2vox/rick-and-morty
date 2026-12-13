@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* shimmer: a light band sweeps across the gray placeholder blocks */
+.skeleton {
+  background: linear-gradient(90deg, var(--color-gray-300) 25%, var(--color-gray-100) 50%, var(--color-gray-300) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
