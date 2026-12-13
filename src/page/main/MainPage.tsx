@@ -27,6 +27,20 @@ export function MainPage() {
     else setPage(n)
   }
 
+  // a new search (or clearing it) always starts from page 1
+  const search = (name: string) => {
+    wantUrl.current = null
+    setPage(1) // also when url.page is already 1 but a failed request left page ahead
+    update({ name, page: 1, char: null })
+  }
+
+  // logo: first catalog page, search cleared, back to the top
+  const home = () => {
+    search('')
+    scrollTo(0, 0)
+  }
+  const layout = { search: <SearchInput value={url.name} page={page} onSearch={search} />, onHome: home }
+
   useEffect(() => setClosed(false), [error])
   useEffect(() => {
     // browser back/forward or first render: URL is the source of truth
@@ -51,22 +65,13 @@ export function MainPage() {
   // 404 on page > 1 means the page is out of range (also for a search), not «no such name»
   if (url.invalid || (notFound && (!url.name || page > 1)))
     return (
-      <SharedLayout>
+      <SharedLayout {...layout}>
         <NotFound onBack={() => update({ page: 1, char: null })} />
       </SharedLayout>
     )
 
-  // a new search (or clearing it) always starts from page 1
-  const search = (name: string) => {
-    wantUrl.current = null
-    setPage(1) // also when url.page is already 1 but a failed request left page ahead
-    update({ name, page: 1, char: null })
-  }
-
   return (
-    <SharedLayout>
-      <SearchInput value={url.name} page={page} onSearch={search} />
-
+    <SharedLayout {...layout}>
       {notFound && !loading && (
         <div role="status" className="flex max-w-md flex-col items-start gap-3 rounded-xl bg-surface p-4 shadow-sm">
           <p>Персонажів з іменем «{url.name}» не знайдено.</p>
