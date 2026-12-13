@@ -1,53 +1,49 @@
 import { useEffect, useState } from 'react'
+import { fetchCharacters, HttpError } from '../api/characters'
 import type { CharactersResponse } from '../shared/types'
 
-class HttpError extends Error {}
+type Loaded = { data: CharactersResponse; page: number; name: string }
+type Done = { key: string; notFound: boolean; error: string | null }
 
-export function useCharacters(page: number, enabled = true) {
-  const [data, setData] = useState<CharactersResponse | null>(null)
-  const [shownPage, setShownPage] = useState(page)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [notFound, setNotFound] = useState(false)
+// Every result is stored with the request it belongs to; loading/notFound/error/data are derived
+// for the current request during render, so a stale result never shows up for one frame.
+export function useCharacters(page: number, name: string, enabled = true) {
+  const [loaded, setLoaded] = useState<Loaded | null>(null) // last successful page
+  const [done, setDone] = useState<Done | null>(null) // outcome of the last finished request
   const [attempt, setAttempt] = useState(0)
+  const key = `${page}|${name}|${attempt}`
 
   useEffect(() => {
     if (!enabled) return
     const ctrl = new AbortController()
-    setLoading(true)
-    setError(null)
-    setNotFound(false)
-    fetch(`https://rickandmortyapi.com/api/character?page=${page}`, { signal: ctrl.signal })
-      .then(async (res) => {
-        if (!res.ok) {
-          // the API answers an out-of-range page with 404 {"error":"There is nothing here"};
-          // any other 404 (wrong endpoint, proxy, CDN) is a real error
-          const body = res.status === 404 && page > 1 ? await res.json().catch(() => null) : null
-          if (body?.error === 'There is nothing here') return null
-          throw new HttpError(`Сервер відповів зі статусом ${res.status}. Спробуйте ще раз пізніше.`)
-        }
-        return res.json() as Promise<CharactersResponse>
-      })
+    fetchCharacters({ page, name }, ctrl.signal)
       .then((json) => {
-        if (json) {
-          setData(json)
-          setShownPage(page)
-        } else setNotFound(true)
-        setLoading(false)
+        if (ctrl.signal.aborted) return
+        if (json) setLoaded({ data: json, page, name })
+        setDone({ key, notFound: !json, error: null })
       })
       .catch((e: unknown) => {
         if (ctrl.signal.aborted) return
-        setError(
+        const error =
           e instanceof HttpError
             ? e.message
             : e instanceof SyntaxError // 200 with a non-JSON body (proxy, captive portal, CDN page)
               ? 'Сервер повернув неочікувану відповідь. Спробуйте ще раз.'
-              : 'Не вдалося з’єднатися з сервером. Перевірте інтернет-з’єднання.', // TypeError, dropped connection, etc.
-        )
-        setLoading(false)
+              : 'Не вдалося з’єднатися з сервером. Перевірте інтернет-з’єднання.' // TypeError, dropped connection, etc.
+        setDone({ key, notFound: false, error })
       })
     return () => ctrl.abort()
-  }, [page, attempt, enabled])
+  }, [key, enabled])
 
-  return { data, shownPage, notFound, loading, error, retry: () => setAttempt((a) => a + 1) }
+  const loading = done?.key !== key
+  // results of another search are not shown under the new name (not even while loading or after an error)
+  const fresh = loaded?.name === name ? loaded : null
+  return {
+    data: fresh?.data ?? null,
+    shownPage: fresh?.page ?? 0,
+    notFound: !loading && !!done?.notFound,
+    loading,
+    error: loading ? null : (done?.error ?? null),
+    retry: () => setAttempt((a) => a + 1),
+  }
 }
